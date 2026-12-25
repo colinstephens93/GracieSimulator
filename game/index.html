@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gracie Simulator</title>
+<meta name="claude:search" content="A cosy 3D play pen game starring Gracie, a fluffy cream doodle with golden ears. Stroke her to pet her, flick treats and a tennis ball, tap the grass to call her over, or ask her to sit and lie down. A sunny lawn with a white picket fence, oak trees and dahlias. No goals and no score: a virtual pet, pocket puppy or dog simulator toy for phones.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8fb950">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gracie">
+<!--head-->
+<style>
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(assets/grandstander-700.woff2) format('woff2')}
+:root{--cream:#fff8ea;--crust:#dcbd8e;--bark:#54341f;--honey:#f4b95e;--toast:#c98a35;--jumper:#a9cdf3;--jumper-deep:#6f9fd2;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#8fb950;touch-action:none}
+body{font:700 15px/1.1 Grandstander,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--cream);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;touch-action:none;cursor:pointer}
+svg{display:block;fill:currentColor}
+
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:flex-end;gap:clamp(5px,2.2vw,18px);pointer-events:none;
+  padding:0 max(8px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#bar button{pointer-events:auto;display:grid;justify-items:center;gap:9px;width:62px;white-space:nowrap;text-shadow:0 1px 2px rgba(38,54,6,.75),0 0 10px rgba(38,54,6,.55)}
+#bar i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--cream);color:var(--bark);box-shadow:0 4px 0 var(--crust),0 9px 16px rgba(38,54,6,.35);transition:transform .09s,box-shadow .09s,background .2s}
+#bar svg{width:38px;height:38px}
+#bar button:active i{transform:translateY(4px);box-shadow:0 0 0 var(--crust),0 3px 8px rgba(38,54,6,.4)}
+#bar [aria-pressed=true] i{background:var(--jumper);box-shadow:0 4px 0 var(--jumper-deep),0 9px 16px rgba(38,54,6,.35)}
+#treat{width:86px!important;font-size:17px}
+#treat i{width:84px;height:84px;background:var(--honey);box-shadow:0 5px 0 var(--toast),0 10px 18px rgba(38,54,6,.38)}
+#treat svg{width:58px;height:58px;color:var(--cream)}
+#treat:active i{box-shadow:0 0 0 var(--toast),0 3px 8px rgba(38,54,6,.4)}
+button:focus-visible{outline:none}
+button:focus-visible i,#sound:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+#sound{position:fixed;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--cream);color:var(--bark);box-shadow:0 3px 0 var(--crust),0 6px 12px rgba(38,54,6,.25)}
+#sound svg{width:26px;height:26px}
+#sound[aria-pressed=false] .waves{display:none}
+#sound[aria-pressed=true] .mute{display:none}
+
+#hint{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-10px);max-width:calc(100% - 140px);width:max-content;padding:12px 18px 10px;border-radius:22px;background:var(--cream);color:var(--bark);font-size:16px;line-height:1.2;text-align:center;box-shadow:0 3px 0 var(--crust),0 8px 18px rgba(38,54,6,.25);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s}
+#hint.on{opacity:1;transform:translate(-50%,0)}
+
+#cover{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:20px;background:#8fb950;color:var(--cream);font-size:20px;text-align:center;padding:24px;transition:opacity .6s}
+#cover svg{width:132px;height:132px}
+#cover.gone{opacity:0;pointer-events:none}
+@media (max-width:460px){#hint{left:calc(12px + env(safe-area-inset-left));transform:translate(0,-10px);max-width:calc(100% - 84px)}#hint.on{transform:none}}
+@media (max-height:480px){#bar i{width:48px;height:48px}#treat i{width:64px;height:64px}#treat svg{width:44px;height:44px}#bar button{gap:6px}#bar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){#hint,#cover,#bar i{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="Gracie in her play pen"></canvas>
+
+<nav id="bar" aria-label="Things to do with Gracie">
+  <button id="sit" type="button" aria-pressed="false"><i><svg viewBox="0 0 100 100"><path d="M78 16C80 16 84 15 86 16C88 17 89 18 90 19C91 20 91 20 91 21C91 21 92 22 92 23C92 24 92 25 92 26C92 26 92 26 93 27C93 27 94 28 95 28C96 29 97 30 97 31C98 31 98 31 98 33C98 34 96 37 95 38C94 40 94 40 94 40C93 40 93 40 92 41C91 41 90 41 89 41C88 41 86 42 85 43C84 43 83 44 82 44C81 45 80 45 79 45C78 45 78 45 78 46C78 46 78 46 78 47C78 48 79 51 79 52C79 53 79 53 79 54C79 55 79 55 78 56C78 57 78 58 77 59C76 61 74 62 72 64C71 66 68 71 67 73C66 75 67 74 67 75C68 76 70 78 71 79C72 80 72 80 72 80C72 81 72 81 71 81C71 82 71 82 69 82C68 82 64 82 63 82C61 81 62 82 62 81C61 80 60 78 60 77C59 77 59 77 59 77C59 77 58 77 58 78C58 78 58 80 58 81C58 82 58 82 57 83C57 83 57 83 56 83C55 83 54 82 53 83C51 83 49 84 48 84C46 85 46 84 46 84C45 84 44 84 42 83C41 82 37 79 36 78C35 76 36 77 35 77C34 76 31 76 29 76C28 76 27 77 26 77C26 77 25 77 25 77C24 77 23 78 22 78C21 78 20 77 19 77C18 77 16 77 15 77C15 77 14 77 13 77C12 76 11 77 10 76C10 76 8 74 8 74C7 73 7 74 6 74C6 73 5 74 4 74C4 74 3 74 3 73C3 73 2 72 2 71C2 71 2 71 2 70C3 69 4 68 5 68C5 67 5 66 6 66C6 65 6 65 6 65C7 66 9 66 10 67C11 67 12 67 12 67C13 67 13 67 15 67C18 68 23 67 26 67C29 68 31 68 32 68C33 68 33 69 34 68C35 67 36 65 38 63C39 62 40 61 43 59C46 56 52 50 55 46C59 42 61 36 63 33C65 30 66 29 67 28C68 26 67 26 68 25C68 24 69 21 70 20C71 18 73 18 74 17C75 16 77 16 78 16z"/></svg></i><span>Sit</span></button>
+  <button id="lie" type="button" aria-pressed="false"><i><svg viewBox="0 0 100 100"><path d="M80 29C82 29 85 28 87 29C89 29 90 31 91 31C91 32 91 32 92 33C92 33 92 34 92 34C92 35 92 36 92 37C92 37 92 37 93 38C93 38 95 39 96 40C96 41 98 42 98 43C98 44 98 44 98 44C97 45 96 48 95 49C95 50 95 50 94 50C93 50 91 50 90 51C89 51 89 52 88 53C87 53 86 54 85 54C84 55 83 55 82 54C81 54 79 53 78 53C77 53 76 54 75 54C75 54 75 54 74 55C74 56 73 60 72 62C72 63 72 62 73 63C73 63 73 63 74 63C75 63 76 63 77 63C78 63 79 62 80 63C81 64 83 66 84 66C85 67 85 67 85 67C85 68 85 68 85 68C85 69 84 69 84 69C83 69 81 69 80 69C79 69 78 70 77 71C77 71 76 71 76 71C75 71 75 71 74 71C72 71 70 71 68 71C66 71 63 70 62 70C60 69 60 70 58 69C56 69 51 67 50 67C48 67 49 67 49 67C49 68 48 69 48 69C48 69 48 69 47 70C47 70 45 69 44 69C42 70 40 71 39 71C37 71 36 71 36 71C35 71 34 71 34 71C33 70 33 70 33 69C32 69 32 67 31 65C30 64 29 63 29 62C28 61 27 61 27 60C26 60 26 60 25 61C25 61 24 62 24 62C24 63 24 63 23 63C22 63 21 64 20 64C19 64 18 65 17 65C16 65 14 65 13 65C12 65 11 65 10 65C9 65 9 65 9 65C9 65 9 64 8 64C8 63 8 63 7 63C7 63 4 64 4 64C3 64 3 63 2 63C2 62 2 62 2 62C2 61 2 61 2 60C3 60 4 59 4 58C4 58 4 57 5 57C5 56 5 56 5 56C6 56 7 57 9 57C10 57 11 57 13 56C14 56 16 56 17 55C18 55 18 55 19 54C21 53 25 50 26 49C28 48 27 48 28 48C29 48 30 48 31 48C33 48 34 47 36 47C37 47 40 48 42 48C44 48 45 48 47 48C49 47 53 47 54 47C56 47 55 47 57 46C60 45 67 40 70 38C72 37 71 37 72 35C72 34 73 33 73 32C74 31 75 31 76 30C76 30 77 29 78 29C78 29 79 29 80 29z"/></svg></i><span>Lie down</span></button>
+  <button id="treat" type="button"><i><svg viewBox="0 0 100 100"><g transform="rotate(-34 50 50)"><circle cx="21" cy="39" r="13"/><circle cx="21" cy="61" r="13"/><circle cx="79" cy="39" r="13"/><circle cx="79" cy="61" r="13"/><rect x="18" y="38" width="64" height="24"/><g fill="#c98a35"><circle cx="37" cy="50" r="3.2"/><circle cx="50" cy="50" r="3.2"/><circle cx="63" cy="50" r="3.2"/></g></g></svg></i><span>Treat</span></button>
+  <button id="ball" type="button"><i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#c9dc3f"/><path d="M24 22c17 13 17 43 0 56M76 22c-17 13-17 43 0 56" fill="none" stroke="#fffdf4" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="6"/></svg></i><span>Ball</span></button>
+  <button id="come" type="button"><i><svg viewBox="0 0 100 100"><path fill-rule="evenodd" d="M34 36h55a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H66a26 26 0 1 1-32-19zM40 51a11 11 0 1 0 0 22 11 11 0 0 0 0-22z"/><path d="M50 25V11M33 27l-8-11M67 27l8-11" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/></svg></i><span>Come</span></button>
+</nav>
+
+<button id="sound" type="button" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.2h3.4L12 5v14l-4.6-4.2H4z"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="waves" d="M15 9.2c1.6 1.6 1.6 4 0 5.6M17.6 6.8c3 3 3 7.4 0 10.4"/><path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg></button>
+<div id="hint" role="status"></div>
+
+<div id="cover"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#none"/></svg><span id="wait">Gracie is on her way…</span></div>
+<script>
+// show her silhouette while the pen is being built
+document.querySelector('#cover svg').innerHTML = document.querySelector('#sit svg').innerHTML;
+</script>
+<script type="module" src="build/main.js"></script>
+</body>
+</html>

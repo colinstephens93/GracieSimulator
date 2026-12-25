@@ -1,0 +1,16 @@
+# Personal photos stay on this computer: phones record where each one was taken.
+IMG_*
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
+*.[hH][eE][iI][cC]
+
+# Built or downloaded, never edited by hand
+node_modules/
+dist/
+game/build/
+game/assets/*.glb
+__pycache__/
+*.blend[0-9]*
+
+# Local tool settings
+.claude/
